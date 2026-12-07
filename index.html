@@ -96,6 +96,13 @@ th{font-size:14px;color:var(--mute);font-weight:600}tr:last-child td{border:0}
 .flow.go .step{opacity:1;transform:none}
 .flow.go .step:nth-child(2){transition-delay:.25s}.flow.go .step:nth-child(3){transition-delay:.5s}.flow.go .step:nth-child(4){transition-delay:.75s}.flow.go .step:nth-child(5){transition-delay:1s}.flow.go .step:nth-child(6){transition-delay:1.25s}
 
+.tm{font-size:22px;margin:44px 0 16px}
+.team{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.team li{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:2px}
+.team .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 16px 'Bricolage Grotesque',sans-serif;background:var(--line);color:var(--ink);margin-bottom:12px}
+.team .lead-m .av{background:var(--river);color:var(--bg)}
+.team b{font-weight:600}.team span{color:var(--mute);font-size:14px}
+@media (max-width:860px){.team{grid-template-columns:repeat(2,1fr)}}
 footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:15px}
 
 @media (max-width:860px){
@@ -224,6 +231,13 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-si
 <section id="about"><div class="wrap">
  <h2>About the project</h2>
  <p class="lead" style="margin:0">A final year Civil Engineering project on the Godavari stretch from Someshwar to Ramkund, Nashik. It combines remote sensing, GIS, SAR, machine learning and IoT sensors for sustainable river management and hazard mitigation.</p>
+ <h3 class="tm">Project team</h3>
+ <ul class="team">
+  <li class="lead-m"><div class="av" aria-hidden="true">PK</div><b>Prem Kakulte</b><span>Team Leader</span></li>
+  <li><div class="av" aria-hidden="true">SD</div><b>Sanika Deshmukh</b><span>Team member</span></li>
+  <li><div class="av" aria-hidden="true">NM</div><b>Neelam Mahale</b><span>Team member</span></li>
+  <li><div class="av" aria-hidden="true">VM</div><b>Vedant Mandlik</b><span>Team member</span></li>
+ </ul>
 </div></section>
 </main>
 
