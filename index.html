@@ -1,168 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Godavari River Monitoring System</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="favicon.ico">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godavari River Monitoring System</title>
+<meta name="description" content="Early warning for flood risk and riverbank encroachment on the Godavari, from Someshwar to Ramkund, Nashik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f4;--surf:#fff;--ink:#0c2b36;--mute:#4d6670;--line:#cfdde0;--river:#167d8f;--ok:#2f7d5b;--warn:#b36b00;--bad:#c2412d;--okbg:#e2f2ea;--warnbg:#fbeed6;--badbg:#f9e0db}
+@media (prefers-color-scheme:dark){:root{--bg:#081c23;--surf:#0f2a33;--ink:#e3f0f2;--mute:#93b0b8;--line:#1f4350;--river:#4cc0d5;--ok:#5fc08f;--warn:#e5a23c;--bad:#ef7561;--okbg:#12362a;--warnbg:#3a2d10;--badbg:#3d1d17}}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--river);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+section{padding:84px 0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:12px}
+.lead{color:var(--mute);max-width:60ch;margin-bottom:36px}
+
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font:800 18px 'Bricolage Grotesque',sans-serif;text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{padding:6px 12px;border-radius:99px;text-decoration:none;font-size:15px;font-weight:500;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
+.links a:hover,.links a.on{background:var(--surf);color:var(--ink)}
+
+.hero{background:linear-gradient(180deg,#06222c,#0d4a5a);color:#eaf6f8;position:relative;overflow:hidden;padding:72px 0 150px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:800;animation:rise .9s .1s both}
+.hero p{font-size:19px;max-width:46ch;margin:20px 0 32px;color:#bcdde3;animation:rise .9s .25s both}
+.btns{display:flex;gap:12px;flex-wrap:wrap;animation:rise .9s .4s both}
+.btn{padding:13px 22px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:#5fd0e3;color:#04222b}.btn.s{border:1.5px solid #5d93a0;color:#eaf6f8}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.gauge{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px;display:flex;gap:20px;align-items:center;animation:rise .9s .3s both}
+.gauge svg{width:150px;height:auto;flex:none}
+.gauge .read b{font:800 48px/1 'Bricolage Grotesque',sans-serif;display:block}
+.gauge .read span{color:#9cc7cf;font-size:14px}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;margin-top:10px;transition:background .4s,color .4s}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.watch{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.hero .pill.ok{background:#17503c;color:#9fe8c4}.hero .pill.watch{background:#5c4210;color:#ffd78a}.hero .pill.bad{background:#6b2a20;color:#ffc2b6}
+.waves{position:absolute;left:0;bottom:-1px;width:100%;height:110px;pointer-events:none}
+.waves path{fill:var(--bg)}
+.w1{animation:drift 14s linear infinite}.w2{animation:drift 22s linear infinite reverse;opacity:.45}
+@keyframes drift{to{transform:translateX(-50%)}}
+.wave{animation:drift2 3s linear infinite}
+@keyframes drift2{to{transform:translateX(-70px)}}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:24px}
+.tile h3{font-size:17px;color:var(--mute);font-weight:500;margin-bottom:10px}
+.tile .v{font:800 44px/1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.tile .v small{font:500 16px Figtree,sans-serif;color:var(--mute);margin-left:4px}
+.tile .n{margin-top:12px;font-size:14px;color:var(--mute)}
+.tile.flag{border-color:var(--bad);box-shadow:0 0 0 3px var(--badbg)}
+.try{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.try span{color:var(--mute);font-size:15px;margin-right:4px}
+.try button{font:inherit;font-size:15px;font-weight:600;padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+.try button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.demo{margin-top:14px;font-size:14px;color:var(--mute)}
+
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin-top:8px}
+.timeline:before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--line)}
+.timeline .fill{position:absolute;left:0;top:11px;height:3px;width:0;background:var(--river);transition:width 2.2s ease}
+.timeline.go .fill{width:100%}
+.node{position:relative;padding-top:36px;padding-right:18px}
+.node:before{content:"";position:absolute;top:3px;left:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--river)}
+.node h3{font-size:24px}.node p{color:var(--mute);font-size:15px;margin-top:6px}
+.node.ml:before{background:var(--river)}
+
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.cols h3{font-size:20px;margin-bottom:8px;padding-top:14px;border-top:3px solid var(--river)}
+.cols p{color:var(--mute)}
+.cols div:nth-child(2) h3{border-color:#3d8fd1}.cols div:nth-child(3) h3{border-color:var(--warn)}
+
+table{width:100%;border-collapse:collapse;background:var(--surf);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}tr:last-child td{border:0}
+.tw{overflow-x:auto}.tw table{min-width:560px}
+
+.result{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:32px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.result .big{font:800 clamp(30px,5vw,46px)/1 'Bricolage Grotesque',sans-serif;padding:14px 26px;border-radius:16px;transition:background .4s,color .4s}
+.big.ok{background:var(--okbg);color:var(--ok)}.big.watch{background:var(--warnbg);color:var(--warn)}.big.bad{background:var(--badbg);color:var(--bad)}
+.result p{flex:1 1 280px;color:var(--mute)}
+
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:s}
+.step{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px 14px;font-size:14px;color:var(--mute);opacity:.35;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.step b{display:block;font:700 16px 'Bricolage Grotesque',sans-serif;color:var(--ink);margin-bottom:4px}
+.step:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--river);color:var(--bg);font-weight:700;font-size:13px;margin-bottom:10px}
+.flow.go .step{opacity:1;transform:none}
+.flow.go .step:nth-child(2){transition-delay:.25s}.flow.go .step:nth-child(3){transition-delay:.5s}.flow.go .step:nth-child(4){transition-delay:.75s}.flow.go .step:nth-child(5){transition-delay:1s}.flow.go .step:nth-child(6){transition-delay:1.25s}
+
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mute);font-size:15px}
+
+@media (max-width:860px){
+ .hero .wrap,.cols,.tiles{grid-template-columns:1fr}
+ .timeline{grid-template-columns:1fr;gap:24px}.timeline:before,.timeline .fill{display:none}
+ .flow{grid-template-columns:repeat(2,1fr)}
+ section{padding:60px 0}.brand{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.step{opacity:1;transform:none}.timeline .fill{width:100%}html{scroll-behavior:auto}}
+</style>
 </head>
-
 <body>
+<nav><div class="wrap">
+ <a class="brand" href="#top">Godavari RMS</a>
+ <div class="links">
+  <a href="#dashboard">Dashboard</a><a href="#satellite">Satellite</a><a href="#sensors">Sensors</a><a href="#thresholds">Thresholds</a><a href="#results">Results</a><a href="#about">About</a>
+ </div>
+</div></nav>
 
-<!-- NAVBAR -->
-<nav class="navbar">
-  <div class="logo">Godavari RMS</div>
-  <ul>
-    <li><a href="#dashboard">Dashboard</a></li>
-    <li><a href="#satellite">Satellite</a></li>
-    <li><a href="#sensors">Sensors</a></li>
-    <li><a href="#thresholds">Thresholds</a></li>
-    <li><a href="#results">Results</a></li>
-    <li><a href="#about">About</a></li>
-  </ul>
-</nav>
-
-<!-- HERO -->
-<header class="hero">
-  <h1>
-    Godavari River Monitoring System
-    <span>Early Warning & Alert System</span>
-  </h1>
-  <p>
-    Integration of Satellite Data, Machine Learning, and IoT Sensors
-    for flood risk and river encroachment awareness
-  </p>
+<header class="hero" id="top">
+ <div class="wrap">
+  <div>
+   <h1>Godavari River Monitoring System</h1>
+   <p>Early warning for flood risk and riverbank encroachment, from Someshwar to Ramkund, Nashik.</p>
+   <div class="btns"><a class="btn p" href="#dashboard">See the dashboard</a><a class="btn s" href="#method">How it works</a></div>
+  </div>
+  <div class="gauge" aria-label="River level gauge">
+   <svg viewBox="0 0 150 420" role="img" aria-label="Staff gauge showing current water level">
+    <defs><clipPath id="clip"><rect x="40" y="20" width="60" height="380" rx="6"/></clipPath></defs>
+    <rect x="40" y="20" width="60" height="380" rx="6" fill="#0a2e39" stroke="#5d93a0" stroke-width="2"/>
+    <g clip-path="url(#clip)">
+     <g id="water" style="transform:translateY(400px);transition:transform 1.8s cubic-bezier(.2,.8,.2,1)">
+      <path class="wave" d="M0 0 Q17 -9 35 0 T70 0 T105 0 T140 0 T175 0 T210 0 V420 H0Z" fill="#3fb3c8" opacity=".9" transform="translate(0,0)"/>
+     </g>
+    </g>
+    <g stroke="#9cc7cf" stroke-width="2" font-size="12" fill="#9cc7cf" font-family="Figtree,sans-serif">
+     <g id="ticks"></g>
+     <line x1="30" x2="110" y1="130" y2="130" stroke="#ef7561" stroke-dasharray="5 4"/><text x="114" y="134" fill="#ef7561" stroke="none">6.0 alert</text>
+     <line x1="30" x2="110" y1="175" y2="175" stroke="#e5a23c" stroke-dasharray="5 4"/><text x="114" y="179" fill="#e5a23c" stroke="none">5.0</text>
+    </g>
+   </svg>
+   <div class="read"><b id="gLevel">0.0 m</b><span>Water level</span><br><span class="pill ok" id="gPill">Normal</span></div>
+  </div>
+ </div>
+ <svg class="waves" viewBox="0 0 2880 110" preserveAspectRatio="none" aria-hidden="true">
+  <path class="w2" d="M0 60 Q180 10 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V110 H0Z"/>
+  <path class="w1" d="M0 80 Q180 40 360 80 T720 80 T1080 80 T1440 80 T1800 80 T2160 80 T2520 80 T2880 80 V110 H0Z"/>
+ </svg>
 </header>
 
-<!-- DASHBOARD -->
-<section id="dashboard" class="section">
-  <h2>Live Sensor Dashboard</h2>
+<main>
+<section id="dashboard"><div class="wrap">
+ <h2>Live sensor dashboard</h2>
+ <p class="lead">Three sensors along the riverbank report water level, rainfall and ground vibration.</p>
+ <div class="tiles">
+  <div class="tile" id="tLevel"><h3>Water level</h3><div class="v"><span id="vLevel">0.0</span><small>m</small></div><div class="n">Normal range 2.5 to 5.0 m</div></div>
+  <div class="tile" id="tRain"><h3>Rainfall</h3><div class="v"><span id="vRain">0</span><small>mm/day</small></div><div class="n">Warning above 40 mm/day</div></div>
+  <div class="tile" id="tVib"><h3>Vibration</h3><div class="v"><span id="vVib">None</span></div><div class="n">Any detection is flagged</div></div>
+ </div>
+ <div class="try" id="try" role="group" aria-label="Demo scenarios">
+  <span>Try a scenario:</span>
+  <button aria-pressed="true" data-s="normal">Normal day</button>
+  <button aria-pressed="false" data-s="flood">Heavy monsoon</button>
+  <button aria-pressed="false" data-s="encroach">Construction near bank</button>
+ </div>
+ <p class="demo" id="demoNote">These readings are demo values. Connect your sensors to show real data.</p>
+</div></section>
 
-  <div class="dashboard">
-    <div class="sensor-box">
-      <h3>🌊 Water Level</h3>
-      <p><span id="water">--</span> m</p>
-    </div>
+<section id="satellite"><div class="wrap">
+ <h2>Satellite data analysis</h2>
+ <p class="lead">Multi-temporal Landsat and SAR imagery were used to prepare land use and land cover (LULC) maps and study how the riverbanks have changed.</p>
+ <div class="timeline" id="tl">
+  <div class="fill"></div>
+  <div class="node"><h3>2001</h3><p>Landsat imagery. LULC map.</p></div>
+  <div class="node"><h3>2013</h3><p>Landsat imagery. LULC map.</p></div>
+  <div class="node"><h3>2025</h3><p>SAR imagery. LULC map.</p></div>
+  <div class="node ml"><h3>Next</h3><p>Random Forest model predicts future encroachment hotspots.</p></div>
+ </div>
+</div></section>
 
-    <div class="sensor-box">
-      <h3>🌧 Rainfall</h3>
-      <p><span id="rain">--</span> mm/day</p>
-    </div>
+<section id="sensors"><div class="wrap">
+ <h2>IoT sensor system</h2>
+ <p class="lead">Each sensor watches for a different kind of risk.</p>
+ <div class="cols">
+  <div><h3>Water level</h3><p>Detects rising river stages and flood risk.</p></div>
+  <div><h3>Rainfall</h3><p>Measures how intense the rain is.</p></div>
+  <div><h3>Vibration</h3><p>Picks up construction or ground disturbance near the riverbank.</p></div>
+ </div>
+</div></section>
 
-    <div class="sensor-box">
-      <h3>📳 Vibration</h3>
-      <p><span id="vibration">--</span></p>
-    </div>
-  </div>
-</section>
+<section id="thresholds"><div class="wrap">
+ <h2>Hazard threshold levels</h2>
+ <p class="lead">An alert is raised when a reading crosses its threshold.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Parameter</th><th>Normal range</th><th>Alert threshold</th><th>Risk</th></tr></thead>
+  <tbody>
+   <tr><td>Water level</td><td>2.5 to 5.0 m</td><td>Above 6.0 m</td><td>Flood risk</td></tr>
+   <tr><td>Rainfall</td><td>Under 40 mm/day</td><td>Above 40 mm/day</td><td>Flood warning</td></tr>
+   <tr><td>Vibration</td><td>No vibration</td><td>Detected</td><td>Possible encroachment</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
 
-<!-- SATELLITE -->
-<section id="satellite" class="section light">
-  <h2>Satellite Data Analysis</h2>
-  <p>
-    Multi-temporal Landsat (2001, 2013) and SAR (2025) satellite imagery
-    were used to prepare LULC maps, analyze riverbank changes,
-    and predict future encroachment hotspots using Random Forest.
-  </p>
-</section>
+<section id="results"><div class="wrap">
+ <h2>Results and alerts</h2>
+ <p class="lead">Sensor alerts and satellite hotspot maps together support decisions by authorities and nearby communities.</p>
+ <div class="result" aria-live="polite">
+  <div class="big ok" id="rBig">Normal</div>
+  <p id="rText">All readings are inside their normal ranges. No action needed.</p>
+ </div>
+</div></section>
 
-<!-- SENSOR DETAILS -->
-<section id="sensors" class="section">
-  <h2>IoT Sensor System</h2>
-  <ul>
-    <li><b>Water Level Sensor:</b> Detects rising river stages and flood risk</li>
-    <li><b>Rainfall Sensor:</b> Measures precipitation intensity</li>
-    <li><b>Vibration Sensor:</b> Identifies construction or ground disturbance near riverbanks</li>
-  </ul>
-</section>
+<section id="method"><div class="wrap">
+ <h2>Technical approach</h2>
+ <p class="lead">From satellite pixels and sensor readings to a warning someone can act on.</p>
+ <div class="flow" id="flow">
+  <div class="step"><b>Satellite data</b>Landsat and SAR</div>
+  <div class="step"><b>IoT sensors</b>Water, rain, vibration</div>
+  <div class="step"><b>Data processing</b>Filtering and integration</div>
+  <div class="step"><b>ML analysis</b>Change detection and hotspots</div>
+  <div class="step"><b>Web dashboard</b>Live monitoring</div>
+  <div class="step"><b>Alert and awareness</b>Early warning</div>
+ </div>
+</div></section>
 
-<!-- THRESHOLD TABLE -->
-<section id="thresholds" class="section light">
-  <h2>Hazard Threshold Levels</h2>
+<section id="about"><div class="wrap">
+ <h2>About the project</h2>
+ <p class="lead" style="margin:0">A final year Civil Engineering project on the Godavari stretch from Someshwar to Ramkund, Nashik. It combines remote sensing, GIS, SAR, machine learning and IoT sensors for sustainable river management and hazard mitigation.</p>
+</div></section>
+</main>
 
-  <table class="threshold-table">
-    <tr>
-      <th>Parameter</th>
-      <th>Normal Range</th>
-      <th>Alert Threshold</th>
-      <th>Risk Indication</th>
-    </tr>
-    <tr>
-      <td>Water Level</td>
-      <td>2.5 – 5.0 m</td>
-      <td>&gt; 6.0 m</td>
-      <td>Flood Risk</td>
-    </tr>
-    <tr>
-      <td>Rainfall</td>
-      <td>&lt; 40 mm/day</td>
-      <td>&gt; 40 mm/day</td>
-      <td>Flood Warning</td>
-    </tr>
-    <tr>
-      <td>Vibration</td>
-      <td>No vibration</td>
-      <td>Detected</td>
-      <td>Possible Encroachment</td>
-    </tr>
-  </table>
-</section>
+<footer><div class="wrap">Final year project, Civil Engineering, SPPU</div></footer>
 
-<!-- RESULTS -->
-<section id="results" class="section">
-  <h2>Results & Alerts</h2>
-  <p id="alert" class="status safe">Status: Normal</p>
+<script>
+// Set LIVE_URL to a JSON endpoint returning {"level":3.6,"rain":12,"vibration":false} to show real sensor data.
+const LIVE_URL = '';
+const $ = s => document.querySelector(s);
+const SC = { normal:{level:3.6,rain:12,vib:false}, flood:{level:6.8,rain:64,vib:false}, encroach:{level:4.1,rain:18,vib:true} };
+let cur = { level:0, rain:0, vib:false }, base = SC.normal, shown = { level:0, rain:0 };
 
-  <p>
-    Sensor-based alerts combined with satellite-derived hotspot maps
-    support early warning and decision-making for authorities
-    and nearby communities.
-  </p>
-</section>
+// gauge ticks, 0 to 8 m
+const ticks = $('#ticks');
+for (let m = 0; m <= 8; m++) {
+  const y = 400 - m * 45;
+  ticks.insertAdjacentHTML('beforeend', `<line x1="40" x2="${m%2?52:60}" y1="${y}" y2="${y}"/><text x="14" y="${y+4}" stroke="none">${m}</text>`);
+}
+const yOf = l => 400 - Math.max(0, Math.min(8.4, l)) * 45;
 
-<!-- TECHNICAL APPROACH / METHODOLOGY FLOW -->
-<section id="methodology" class="section">
-  <h2>Technical Approach & Methodology Flow</h2>
+function tween(el, from, to, dec, done) {
+  const t0 = performance.now(), d = 1400;
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = (from + (to - from) * e).toFixed(dec);
+    if (k < 1) requestAnimationFrame(f); else if (done) done();
+  })(t0);
+}
 
-  <div class="architecture">
+function status(s) {
+  if (s.level > 6 || s.rain > 40) return s.vib ? ['bad','Flood and encroachment alert','Water level or rainfall is past its alert threshold and vibration is detected near the bank.'] : ['bad','Flood alert','Water level or rainfall has crossed its alert threshold. Flood risk is high.'];
+  if (s.vib) return ['watch','Encroachment alert','Vibration detected near the riverbank. Possible construction or ground disturbance.'];
+  if (s.level > 5) return ['watch','Watch','Water level is above the normal range but below the alert threshold. Keep monitoring.'];
+  return ['ok','Normal','All readings are inside their normal ranges. No action needed.'];
+}
 
-    <div class="row">
-      <div class="arch-box">SATELLITE DATA<br><small>Landsat & SAR</small></div>
-      <div class="arrow">→</div>
-      <div class="arch-box">IoT SENSORS<br><small>Water, Rain, Vibration</small></div>
-      <div class="arrow">→</div>
-      <div class="arch-box">DATA PROCESSING<br><small>Filtering & Integration</small></div>
-    </div>
+function render(s) {
+  $('#water').style.transform = `translateY(${yOf(s.level)}px)`;
+  tween($('#vLevel'), shown.level, s.level, 1);
+  tween($('#vRain'), shown.rain, s.rain, 0);
+  $('#gLevel').textContent = s.level.toFixed(1) + ' m';
+  shown = { level:s.level, rain:s.rain };
+  $('#vVib').textContent = s.vib ? 'Detected' : 'None';
+  $('#tLevel').classList.toggle('flag', s.level > 6);
+  $('#tRain').classList.toggle('flag', s.rain > 40);
+  $('#tVib').classList.toggle('flag', s.vib);
+  const [k, label, text] = status(s);
+  $('#gPill').className = 'pill ' + k; $('#gPill').textContent = label;
+  $('#rBig').className = 'big ' + k; $('#rBig').textContent = label; $('#rText').textContent = text;
+  cur = s;
+}
 
-    <div class="row">
-      <div class="arch-box">ML ANALYSIS<br><small>Change Detection & Hotspots</small></div>
-      <div class="arrow">→</div>
-      <div class="arch-box highlight">WEB DASHBOARD<br><small>Live Monitoring</small></div>
-      <div class="arrow">→</div>
-      <div class="arch-box alert">ALERT & AWARENESS<br><small>Early Warning System</small></div>
-    </div>
+// one entrance moment: the gauge fills when the page loads
+setTimeout(() => render(SC.normal), 500);
 
-  </div>
-</section>
+$('#try').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#try button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  base = SC[b.dataset.s]; render(base);
+});
 
-<!-- ABOUT -->
-<section id="about" class="section light">
-  <h2>About the Project</h2>
-  <p>
-    This final year Civil Engineering project focuses on the Godavari River
-    stretch from Someshwar to Ramkund, Nashik. The system integrates
-    RS, GIS, SAR, Machine Learning, and IoT sensors for sustainable
-    river management and hazard mitigation.
-  </p>
-</section>
+// gentle drift so the demo feels alive
+if (!LIVE_URL) setInterval(() => {
+  render({ level: Math.max(0, base.level + (Math.random() - .5) * .2), rain: Math.max(0, Math.round(base.rain + (Math.random() - .5) * 4)), vib: base.vib });
+}, 4000);
+else {
+  $('#try').style.display = 'none'; $('#demoNote').textContent = 'Live data from the riverbank sensors.';
+  const pull = () => fetch(LIVE_URL).then(r => r.json()).then(d => render({ level:+d.level, rain:+d.rain, vib:!!d.vibration })).catch(() => { $('#demoNote').textContent = 'Could not reach the sensors. Retrying.'; });
+  pull(); setInterval(pull, 15000);
+}
 
-<footer>
-  <p>Final Year Project | Civil Engineering | SPPU</p>
-</footer>
+// reveal timeline and flow when scrolled into view
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('go'); io.unobserve(e.target); } }), { threshold:.3 });
+io.observe($('#tl')); io.observe($('#flow'));
 
-<script src="script.js"></script>
-
+// highlight current nav link
+const secs = [...document.querySelectorAll('main section')], links = [...document.querySelectorAll('.links a')];
+const navIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin:'-45% 0px -50% 0px' });
+secs.forEach(s => navIO.observe(s));
+</script>
 </body>
 </html>
-
-
